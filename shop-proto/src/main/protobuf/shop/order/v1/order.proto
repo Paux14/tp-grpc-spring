@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package shop.order.v1;
+
+import "google/protobuf/timestamp.proto";
+import "shop/common/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "fr.ynov.shop.order.v1";
+option java_outer_classname = "OrderProto";
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (Order);
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc PlaceOrders(stream CreateOrderRequest) returns (stream PlaceOrderResult);
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_CONFIRMED = 1;
+}
+
+message OrderLineRequest {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message CreateOrderRequest {
+  string customer_id = 1;
+  repeated OrderLineRequest lines = 2;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message OrderLine {
+  string sku = 1;
+  string product_name = 2;
+  int32 quantity = 3;
+  shop.common.v1.Money unit_price = 4;
+  shop.common.v1.Money line_total = 5;
+  string reservation_id = 6;
+}
+
+message Order {
+  string order_id = 1;
+  string customer_id = 2;
+  repeated OrderLine lines = 3;
+  shop.common.v1.Money total = 4;
+  OrderStatus status = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message OrderError {
+  string code = 1;
+  string message = 2;
+  string source = 3;
+}
+
+message PlaceOrderResult {
+  int32 index = 1;
+  oneof result {
+    Order order = 2;
+    OrderError error = 3;
+  }
+}

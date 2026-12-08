@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: order-service
+  grpc:
+    server:
+      port: 9093
+    client:
+      channel:
+        catalog:
+          target: localhost:9091
+        inventory:
+          target: localhost:9092
+
+order:
+  remote-call-timeout: 2s

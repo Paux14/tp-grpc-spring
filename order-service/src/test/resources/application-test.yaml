@@ -1,0 +1,2 @@
+order:
+  remote-call-timeout: 300ms
